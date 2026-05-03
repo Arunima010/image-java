@@ -1,30 +1,42 @@
 pipeline {
     agent any
 
+    environment {
+        DOCKER_IMAGE = 'arunima010/java-app'
+    }
+
     stages {
 
-        stage('Clone Repository') {
+        stage('Clone Repo') {
             steps {
                 git branch: 'main', url: 'https://github.com/Arunima010/image-java.git'
             }
         }
 
-        stage('Build Docker Image') {
+        stage('Build Image') {
             steps {
                 sh 'docker build -t java-app .'
             }
         }
 
-        stage('Run Container') {
+        stage('Tag Image') {
             steps {
-                sh 'docker rm -f java-container || true'
-                sh 'docker run --name java-container java-app'
+                sh 'docker tag java-app $DOCKER_IMAGE:latest'
             }
         }
 
-        stage('Verify Output') {
+        stage('Push to DockerHub') {
             steps {
-                sh 'docker logs java-container'
+                withCredentials([usernamePassword(
+                    credentialsId: 'dockerhub-creds',
+                    usernameVariable: 'USERNAME',
+                    passwordVariable: 'PASSWORD'
+                )]) {
+                    sh '''
+                    echo $PASSWORD | docker login -u $USERNAME --password-stdin
+                    docker push $DOCKER_IMAGE:latest
+                    '''
+                }
             }
         }
     }
