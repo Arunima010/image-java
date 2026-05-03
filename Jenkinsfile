@@ -5,7 +5,7 @@ pipeline {
 
         stage('Clone Repository') {
             steps {
-                git 'https://github.com/Arunima010/image-java.git'
+                git branch: 'main', url: 'https://github.com/your-username/java-docker-app.git'
             }
         }
 
